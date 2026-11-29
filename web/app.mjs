@@ -15,3 +15,8 @@ for(const name of ['before','after']){$('#'+name).addEventListener('input',inval
 function save(name,type,content){const url=URL.createObjectURL(new Blob([content],{type}));const link=el('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('#export-json').addEventListener('click',()=>{if(plans)save('query-plan-report.json','application/json',JSON.stringify({generatedAt:new Date().toISOString(),illustrative,method:'Table name + occurrence; optimizer estimates are not measured runtime.',before:plans.before.raw,after:plans.after?.raw??null,comparison:diff.map(r=>({label:r.label,status:r.status,changes:r.changes}))},null,2));});
 $('#export-csv').addEventListener('click',()=>{if(plans?.after)save('query-plan-comparison.csv','text/csv;charset=utf-8',csv([['Data kind','Table','Status','Before access','After access','Before index','After index','Before rows / scan','After rows / scan','Changed fields'],...diff.map(r=>[illustrative?'Illustrative example':'User-provided plans',r.label,r.status,r.before?.access,r.after?.access,r.before?.key,r.after?.key,r.before?.rows,r.after?.rows,r.changes.join('; ')])]));});
+
+// Only start the published illustration while both inputs still match their initial values.
+if (['before','after'].every(id=>$('#'+id).value && $('#'+id).value===$('#'+id).defaultValue)) {
+  illustrative=true; analyze();
+}

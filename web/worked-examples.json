@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "mysql-explain-index-comparison",
+    "title": "MySQL EXPLAIN JSON example: table scan and index lookup",
+    "description": "Read an illustrative before-and-after MySQL JSON plan, compare access types and row estimates, and paste your own plans.",
+    "intro": "The example joins customers and orders. It illustrates how an execution plan records chosen indexes and estimated rows examined per scan.",
+    "evidence": "Hand-written illustrative plans bundled with Query Plan Lab. No query was executed and these figures are not benchmark measurements.",
+    "anchor": "workspace",
+    "steps": [
+      "Inspect the customers and orders nodes in the prefilled comparison.",
+      "Paste your own EXPLAIN FORMAT=JSON output into Before, and optionally After.",
+      "Choose Visualize plan, then inspect the chosen index and estimated rows for each table."
+    ],
+    "notes": [
+      "The customers access changes from ALL to ref in this illustration. Estimated rows are optimizer estimates, not elapsed time or proof of a speedup.",
+      "Filesort remains present in both plans. Its name alone does not establish disk activity. Query Plan Lab does not connect to a database or execute SQL."
+    ],
+    "sources": [
+      {
+        "title": "MySQL EXPLAIN output reference",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/explain-output.html"
+      },
+      {
+        "title": "MariaDB EXPLAIN FORMAT=JSON",
+        "url": "https://mariadb.com/docs/server/reference/sql-statements/administrative-sql-statements/analyze-and-explain-statements/explain-format-json"
+      }
+    ],
+    "related": [
+      {
+        "title": "Compare Docker Compose configurations",
+        "url": "https://coolcode.ca/composediff/"
+      },
+      {
+        "title": "Compare CSV and JSON datasets",
+        "url": "https://coolcode.ca/datasetdiff/"
+      },
+      {
+        "title": "How to read a worked tool example",
+        "url": "https://coolcode.ca/field-notes/reading-worked-tool-examples/"
+      }
+    ],
+    "root_help": "Two illustrative plans are filled in and visualized. Inspect a table, replace either plan with your own JSON, or choose Clear to start empty."
+  }
+]

@@ -28,7 +28,12 @@ def main():
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
+                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/mysql-explain-index-comparison/")
+                page.locator("#results").wait_for(state="visible")
+                assert "50,000" in page.locator("#worked-example").inner_text()
+                assert page.locator("#diff tr").count() == 2
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
+                page.locator("#results").wait_for(state="visible")
                 page.locator("#sample").click()
                 assert page.locator("#results").is_visible()
                 assert "Illustrative example" in page.locator("#status").inner_text()
