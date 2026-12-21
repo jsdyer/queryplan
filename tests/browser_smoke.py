@@ -48,17 +48,38 @@ def main():
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
+                page.locator("#compare-plans").click()
+                assert page.locator("#comparison").evaluate("el=>el===document.activeElement")
+                page.locator("#diff tr").last.locator("button").first.click()
+                assert "customer_id" in page.locator("#inspector").inner_text()
+                page.locator("#inspector .switch").click()
+                assert "customer_status" in page.locator("#inspector").inner_text()
+                page.locator("#inspector .secondary").click()
+                assert page.locator("#tree .node[aria-pressed=true]").evaluate("el=>el===document.activeElement")
+                page.locator("#show-before").click()
+                assert "customer_id" in page.locator("#inspector").inner_text()
                 page.locator("#clear").click()
+                assert page.locator("#inspect-plan").is_hidden()
+                assert page.locator("#inspector").inner_text() == ""
                 assert page.locator("#before").input_value() == ""
                 assert page.locator("#results").is_hidden()
                 page.locator("#before").fill('{"query_block":{"table":{"table_name":"<img src=x onerror=alert(1)>","access_type":"ALL","rows":1}}}')
                 page.locator("#analyze").click()
                 assert page.locator("img").count() == 0
+                assert page.locator("#compare-plans").is_hidden()
+                assert page.locator("#inspect-plan").inner_text() == "Inspect results"
                 assert "<img src=x" in page.locator("#inspector").inner_text()
                 page.locator("#before").fill('not JSON')
                 page.locator("#analyze").click()
                 assert "not valid JSON" in page.locator("#status").inner_text()
                 assert page.locator("#results").is_hidden()
+                page.locator("#before").fill('{"query_block":{"nested_loop":[{"table":{"table_name":"dup","rows":100}},{"table":{"table_name":"dup","rows":22}}]}}')
+                page.locator("#after").fill('{"query_block":{"table":{"table_name":"dup","rows":50}}}')
+                page.locator("#analyze").click()
+                assert page.locator("#diff tr").nth(1).locator("button").count() == 1
+                page.locator("#diff tr").nth(1).locator("button").click()
+                assert page.locator("#inspector .switch").count() == 0
+                assert "dup #2" in page.locator("#inspector").inner_text()
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: comparison, export, clear, safe text, error state and mobile layout")

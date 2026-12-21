@@ -6,6 +6,10 @@ A local browser workbench for MySQL and MariaDB `EXPLAIN FORMAT=JSON` plans. Pub
 The illustrative Before and After plans open with a completed comparison. Start with the worked MySQL table-scan/index example, then replace the JSON or choose Clear plans. Paste a MySQL or MariaDB JSON execution plan, or open a local JSON file, then choose **Visualize plan**. Add a second plan to compare access types, chosen indexes, row estimates, filtering and reported cost. Select any tree node to inspect the source JSON and any available MariaDB `r_rows` / `r_loops` measurements. The built-in comparison is an explicitly hand-written illustration, not a benchmark. Plans stay in memory in your browser; JSON and CSV downloads are optional. No account, API key or database connection is needed. Supports the traditional `query_block` JSON layout, including EXPLAIN-column exports; text/TREE output and MySQL JSON format version 2 are not supported.
 <!-- /coolcode:guide -->
 
+## Navigate the comparison
+
+**Inspect example** jumps straight to the prefilled tree. Choose a node or a flagged operation to see its evidence, then use **Back to tree** to return to the same node. For a matched table, **View after** and **View before** switch between the two plans at the same table occurrence. **Compare tables** opens the side-by-side changes. Each row links to the available Before and After details, including tables that occur in just one plan. Changing either input hides the old report until you visualize it again.
+
 ## Interpretation
 
 - `ALL` is a full table scan; `index` is a full index scan. These can be reasonable choices. Filesort does not imply disk I/O.
