@@ -1,3 +1,4 @@
+import {openShop} from './shop.mjs';
 import {parsePlan,comparePlans,csv,examples,LIMIT} from './model.mjs';
 const $=s=>document.querySelector(s);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -146,6 +147,13 @@ $('#export-json').addEventListener('click',()=>{if(plans)save('query-plan-report
 $('#export-csv').addEventListener('click',()=>{if(plans?.after)save('query-plan-comparison.csv','text/csv;charset=utf-8',csv([['Data kind','Table','Status','Before access','After access','Before index','After index','Before rows / scan','After rows / scan','Changed fields'],...diff.map(r=>[illustrative?'Illustrative example':'User-provided plans',r.label,r.status,r.before?.access,r.after?.access,r.before?.key,r.after?.key,r.before?.rows,r.after?.rows,r.changes.join('; ')])]));});
 
 // Only start the published illustration while both inputs still match their initial values.
-if (['before','after'].every(id=>$('#'+id).value && $('#'+id).value===$('#'+id).defaultValue)) {
+const shopComparison=openShop();
+if (shopComparison || ['before','after'].every(id=>$('#'+id).value && $('#'+id).value===$('#'+id).defaultValue)) {
   illustrative=true; analyze();
+}
+
+if (shopComparison) {
+  document.querySelector('.quick-start').hidden=true;
+  status('Shop simulation · Estimates for this selection. No query ran.');
+  jump($('#comparison'));
 }

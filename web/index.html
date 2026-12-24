@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MySQL and MariaDB Query Plan Analyzer · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><meta name="theme-color" content="#173c43"><link rel="canonical" href="https://coolcode.ca/queryplan/"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script>{{VISIT_COUNTER}}<meta name="application-name" content="{{TITLE}}">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MySQL and MariaDB Query Plan Analyzer · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><meta name="theme-color" content="#173c43"><link rel="canonical" href="https://coolcode.ca/queryplan/"><link rel="icon" href="./lookup.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script>{{VISIT_COUNTER}}<meta name="application-name" content="{{TITLE}}">
 </head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to the tool</a><header><a class="brand" href="https://coolcode.ca/">CoolCode.ca</a><a href="#method">Reading a plan</a></header>
 <main id="main"><section class="hero">
   <div class="head-text">
     <p class="eyebrow">Query Plan Lab</p>
-    <h1>Read a MySQL or MariaDB <em>query plan.</em></h1>
-    <p class="lede">Inspect each table’s access path, then compare indexes and row estimates across two JSON plans. Everything runs in your browser without a database connection.</p>
+    <h1>How does a database <em>find your order?</em></h1>
+    <p class="lede">A query plan shows how a database expects to find an answer. Try two searches in a fictional Canadian shop or inspect your own MySQL and MariaDB plans locally.</p>
     <div class="shortcuts">
       <button id="inspect-plan" hidden>Inspect example</button>
       <a href="#workspace">Edit plans</a>
@@ -41,6 +41,34 @@
       <text x="343" y="190" fill="#cdc5ff">orders</text>
     </g>
   </svg>
+</section>
+<section id="shop" hidden aria-labelledby="shop-heading">
+  <div class="shop-controls">
+    <p class="eyebrow">The online shop · Simulation</p>
+    <h2 id="shop-heading">How much can a search skip?</h2>
+    <p>A shop has 50,000 customers, each with 12 orders. You want every paid order from British Columbia. Change who qualifies.</p>
+    <label for="shop-bc">Customers in B.C. <output id="bc-value" for="shop-bc"></output></label>
+    <input id="shop-bc" type="range" min="1" max="100" step="1" value="2">
+    <label for="shop-paid">Paid orders per customer <output id="paid-value" for="shop-paid"></output></label>
+    <input id="shop-paid" type="range" min="0" max="12" step="1" value="3">
+    <div id="shop-picks" role="group" aria-label="Try a different shop"></div>
+  </div>
+  <div class="shop-slip">
+    <div class="shop-key"><span>Customer rows</span><span>Order rows</span></div>
+    <div aria-live="polite" aria-atomic="true">
+      <h3 id="shop-result"></h3>
+      <div class="shop-row"><b>Check every customer</b><strong id="before-total"></strong></div>
+      <div class="shop-track" aria-hidden="true"><i id="before-customers"></i><i id="before-orders"></i></div>
+      <p id="before-counts"></p>
+      <div class="shop-row"><b>Look up matching rows</b><strong id="after-total"></strong></div>
+      <div class="shop-track" aria-hidden="true"><i id="after-customers"></i><i id="after-orders"></i></div>
+      <p id="after-counts"></p>
+      <p id="shop-reading"></p>
+    </div>
+    <p>An index is a list of shortcuts. Both searches can look up orders by customer. The second also uses province and payment status. The bars count rows examined in this model. Timing and the work of reading an index are outside it.</p>
+    <details><summary>Check the arithmetic</summary><p id="shop-arithmetic"></p><p>Each order lookup runs once per matching customer. The plan shows rows per lookup, while these bars include every lookup. A real database may choose a different plan.</p></details>
+    <div class="shop-links"><a id="shop-inspect" target="_blank" rel="noopener">Inspect these two plans ↗</a><a id="shop-link" target="_blank" rel="noopener">Link to this example ↗</a></div>
+  </div>
 </section>
 <!-- WORKED_EXAMPLES -->
 <section tabindex="-1" id="workspace" class="workspace" aria-labelledby="input-title"><div class="section-heading"><div><p class="eyebrow">01 / INPUT</p><h2 id="input-title">Bring your execution plan</h2></div><button id="sample" class="secondary">Load illustrative comparison</button></div><p>Run <code>EXPLAIN FORMAT=JSON SELECT …</code> in your database and paste its JSON output. Add a second plan to compare. The example is hand-written to demonstrate the interface.</p>

@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import os
 import shutil
 import tempfile
 import threading
@@ -24,7 +25,7 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
@@ -80,6 +81,34 @@ def main():
                 page.locator("#diff tr").nth(1).locator("button").click()
                 assert page.locator("#inspector .switch").count() == 0
                 assert "dup #2" in page.locator("#inspector").inner_text()
+                for w in (320, 1280):
+                    page.set_viewport_size(dict(width=w,height=900))
+                    page.goto("about:blank")
+                    page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/?bc=2&paid=3#shop")
+                    page.wait_for_selector('#shop')
+                    assert page.inner_text('#before-total') == '62,000'
+                    assert page.inner_text('#after-total') == '4,000'
+                    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                    page.locator('#shop-picks button').last.press('Enter')
+                    assert page.inner_text('#before-total')==page.inner_text('#after-total')=='650,000'
+                    page.locator('#shop-paid').press('ArrowLeft')
+                    assert page.inner_text('#after-total')=='600,000'
+                    page.locator('#before').fill('Do not overwrite this')
+                    with page.expect_popup() as window:
+                        page.click('#shop-inspect')
+                    inspector=window.value
+                    inspector.wait_for_selector('#diff tr')
+                    assert '11' in inspector.locator('#diff tr').nth(1).inner_text()
+                    assert 'Shop simulation' in inspector.inner_text('#status')
+                    assert page.input_value('#before')=='Do not overwrite this'
+                    inspector.close()
+                    assert page.locator('#shop-link').get_attribute('href')=='?bc=100&paid=11#shop'
+                    with page.expect_popup() as link:
+                        page.click('#shop-link')
+                    link.value.wait_for_selector('#shop')
+                    assert link.value.inner_text('#after-total')=='600,000'
+                    assert page.input_value('#before')=='Do not overwrite this'
+                    link.value.close()
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: comparison, export, clear, safe text, error state and mobile layout")
